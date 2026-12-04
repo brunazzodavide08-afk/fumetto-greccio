@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San Francesco e il Presepe di Greccio - Il Fumetto</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header>
+        <h1>San Francesco d'Assisi</h1>
+        <p class="subtitle">La notte del primo Presepe a Greccio (1223)</p>
+    </header>
+
+    <main class="comic-container">
+        <!-- Area di visualizzazione della tavola -->
+        <div class="page-viewer" id="touch-area">
+            <img id="comic-page" src="img/pagina1.jpg" alt="Pagina 1 del fumetto">
+            <div class="loading-spinner" id="loader">Caricamento...</div>
+        </div>
+
+        <!-- Didascalia opzionale per ogni pagina -->
+        <p id="page-caption" class="caption">Pagina 1: Il desiderio di Francesco di rivivere la nascita di Betlemme.</p>
+
+        <!-- Controlli di navigazione -->
+        <div class="controls">
+            <button id="prev-btn" onclick="changePage(-1)" disabled>&#10094; Precedente</button>
+            <span id="page-indicator">1 / 5</span>
+            <button id="next-btn" onclick="changePage(1)">Successiva &#10095;</button>
+        </div>
+
+        <!-- Barra di avanzamento -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </main>
+
+    <footer>
+        <p>Progetto dedicato al Natale di Greccio &bull; Scorri con il dito o usa i pulsanti</p>
+    </footer>
+
+    <script>
+        const totalPages = 5;
+        let currentPage = 1;
+
+        // Puoi personalizzare una breve descrizione per ogni pagina qui sotto
+        const captions = [
+            "Pagina 1: Il desiderio di Francesco di vedere con i propri occhi la povertà di Betlemme.",
+            "Pagina 2: L'arrivo a Greccio e la preparazione della grotta tra i boschi.",
+            "Pagina 3: L'allestimento della mangiatoia con il fieno, il bue e l'asinello.",
+            "Pagina 4: La notte di Natale: la gente del borgo accorre con fiaccole e canti.",
+            "Pagina 5: Il miracolo della notte santa e la nascita del primo Presepe."
+        ];
+
+        const imgElement = document.getElementById('comic-page');
+        const indicator = document.getElementById('page-indicator');
+        const captionElement = document.getElementById('page-caption');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressFill = document.getElementById('progress-fill');
+
+        function updateViewer() {
+            // Aggiorna immagine e testo
+            imgElement.src = `img/pagina${currentPage}.jpg`;
+            imgElement.alt = `Pagina ${currentPage} del fumetto`;
+            indicator.textContent = `${currentPage} / ${totalPages}`;
+            captionElement.textContent = captions[currentPage - 1];
+
+            // Aggiorna stato pulsanti
+            prevBtn.disabled = (currentPage === 1);
+            nextBtn.disabled = (currentPage === totalPages);
+
+            // Aggiorna barra di avanzamento
+            const progressPercentage = (currentPage / totalPages) * 100;
+            progressFill.style.width = `${progressPercentage}%`;
+
+            // Riporta la visuale in alto su mobile al cambio pagina
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function changePage(step) {
+            const newPage = currentPage + step;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                updateViewer();
+            }
+        }
+
+        // Navigazione da tastiera (frecce destra/sinistra)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') changePage(1);
+            if (e.key === 'ArrowLeft') changePage(-1);
+        });
+
+        // Supporto per lo SWIPE (scorrimento col dito) su smartphone
+        let touchStartX = 0;
+        let touchEndX = 0;
+        const touchArea = document.getElementById('touch-area');
+
+        touchArea.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        touchArea.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+
+        function handleSwipe() {
+            const swipeThreshold = 50; // sensibilità minima in pixel
+            if (touchEndX < touchStartX - swipeThreshold) changePage(1); // Swipe a sinistra -> Avanti
+            if (touchEndX > touchStartX + swipeThreshold) changePage(-1); // Swipe a destra -> Indietro
+        }
+
+        // Inizializza la barra al caricamento
+        updateViewer();
+    </script>
+</body>
+              </html>
+              
